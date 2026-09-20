@@ -1,0 +1,62 @@
+% L4 target case: Offshore island gravity-base foundation scour
+% Domain: 200x × 40y m, flat h=10m, 20x10m caisson at centre
+xfile       = x.grd
+yfile       = y.grd
+depfile     = bed.dep
+nx          = 199
+ny          = 39
+posdwn      = 1
+zs0         = 0.0
+
+% Hard structure (non-erodible layer)
+struct      = 1
+ne_layer    = ne.dep
+
+% Wave (minimal, driving via tidal slope only)
+wavemodel   = 1
+wbctype     = 0
+Hm0         = 0.001
+Tp          = 5.0
+thetamin    = 0
+thetamax    = 360
+single_dir  = 0
+dtheta      = 180
+
+% Tidal forcing
+tideloc     = 2
+zs0file     = tide.txt
+paulrevere  = 0
+
+% Flow
+CFL         = 0.7
+eps         = 0.01
+
+% Cohesive sediment (Partheniades-Krone + depth-varying tau_c)
+sedcal      = 1
+sedtype     = 1
+tau_ce      = 0.3
+M_ero       = 1.00e-04
+tau_cd      = 0.05
+tau_mw      = 2.0
+M_mw        = 5.0e-04
+ws_mud      = 0.001
+beta_tc     = 5.0
+
+% Morphology
+morfac      = 50
+morphology  = 1
+
+% Simulation
+tstop       = 3600
+
+% Output
+tstart      = 0.0
+tintg       = 600
+nglobalvar  = 7
+zb
+zs
+taubx
+tauby
+ero_coh
+tau_c_bed
+depo_coh

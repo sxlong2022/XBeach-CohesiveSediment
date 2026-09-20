@@ -1,0 +1,66 @@
+# ===== XBeach-CohesiveSediment .gitignore =====
+
+# --- Fortran & C Compiler Outputs ---
+*.o
+*.obj
+*.mod
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.la
+*.lai
+*.lo
+
+# --- Executables ---
+xbeach
+src/xbeach/xbeach
+*.exe
+
+# --- Autotools & Libtool Build Outputs ---
+Makefile
+src/Makefile
+src/xbeach/Makefile
+src/xbeachlibrary/Makefile
+lib/fortran/ftnunit/Makefile
+lib/fortran/ftnunit/packages/Makefile
+lib/fortran/ftnunit/packages/ftnunit/Makefile
+lib/fortran/ftnunit/packages/ftnunit/src/Makefile
+lib/win32/netcdff90/Makefile
+doc/Makefile
+doc/man/Makefile
+config.log
+config.status
+config.h
+stamp-h1
+libtool
+.libs/
+.deps/
+src/xbeachlibrary/.libs/
+src/xbeachlibrary/.deps/
+src/xbeach/.libs/
+src/xbeach/.deps/
+autom4te.cache/
+
+# --- Simulation Run Outputs ---
+*.nc
+*.dat
+*.bak
+XBlog.txt
+XBerror.txt
+XBwarning.txt
+
+# --- Python ---
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# --- Operating System & Editors ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+*.bak

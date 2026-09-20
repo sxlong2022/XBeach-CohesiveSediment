@@ -1,0 +1,54 @@
+% L4 non-cohesive reference: original XBeach sediment formulation
+% Same geometry/boundary as L4a cohesive case
+xfile       = x.grd
+yfile       = y.grd
+depfile     = bed.dep
+nx          = 199
+ny          = 39
+posdwn      = 1
+zs0         = 0.0
+
+% Hard structure
+struct      = 1
+ne_layer    = ne.dep
+
+% Wave (surf-beat, same as L4a)
+wavemodel   = 1
+wbctype     = 0
+Hm0         = 0.001
+Tp          = 5.0
+thetamin    = 0
+thetamax    = 360
+single_dir  = 0
+dtheta      = 180
+
+% Tidal forcing
+tideloc     = 2
+zs0file     = tide.txt
+paulrevere  = 0
+
+% Flow
+CFL         = 0.7
+eps         = 0.01
+
+% NON-COHESIVE sediment (original XBeach formulation)
+sedtrans    = 1
+sedtype     = 0
+D50         = 0.0002
+rhos        = 2650
+por         = 0.4
+
+% Morphology
+morfac      = 50
+morphology  = 1
+
+% Simulation
+tstop       = 3600
+
+% Output
+tstart      = 0.0
+tintg       = 600
+nglobalvar  = 3
+zb
+zs
+taubx
