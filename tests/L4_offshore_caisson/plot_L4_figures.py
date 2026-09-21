@@ -177,6 +177,7 @@ def plot_fig6():
     # Caisson center at y=20, leading edge at x=90
     iy_mid = 20
     ix_lead = 90
+    x = d_l4a['x']
 
     # (a) Bed shear stress time series at leading edge (90, 20) m
     ax = axes[0]
@@ -192,27 +193,9 @@ def plot_fig6():
     ax.xaxis.set_major_locator(MultipleLocator(10))
     ax.yaxis.set_major_locator(MultipleLocator(0.5))
 
-    # (b) Final bed change Delta z_b profile along y = 20 m across x in [70, 130] m
+    # (b) Longitudinal bed shear stress profile along y = 20 m at t = 3600 s
     ax = axes[1]
     label_panel(ax, 'b')
-    x = d_l4a['x']
-    dz_l4a_xs = (d_l4a['zb'][-1, iy_mid, :] - d_l4a['zb'][0, iy_mid, :]) * 1000.0
-    dz_l4b_xs = (d_l4b['zb'][-1, iy_mid, :] - d_l4b['zb'][0, iy_mid, :]) * 1000.0
-    ax.plot(x, dz_l4a_xs, color=C[0], ls='-', lw=1.2, label='L4a (Tide only)')
-    ax.plot(x, dz_l4b_xs, color=C[1], ls='--', lw=1.2, label='L4b (Wave+current)')
-    ax.axhline(0, color='gray', ls=':', lw=0.6)
-    ax.axvspan(90, 110, color='#888888', alpha=0.35, hatch='///', label='Caisson')
-    ax.set_xlabel('$x$ [m]')
-    ax.set_ylabel(r'$\Delta z_{\mathrm{b}}$ [mm]')
-    ax.set_xlim(70, 130)
-    ax.set_ylim(-1.5, 0.2)
-    ax.legend(loc='lower left', framealpha=0.9, fontsize=6.5)
-    ax.xaxis.set_major_locator(MultipleLocator(15))
-    ax.yaxis.set_major_locator(MultipleLocator(0.5))
-
-    # (c) Longitudinal bed shear stress profile along y = 20 m at t = 3600 s
-    ax = axes[2]
-    label_panel(ax, 'c')
     tau_l4a_xs = d_l4a['taub'][-1, iy_mid, :]
     tau_l4b_xs = d_l4b['taub'][-1, iy_mid, :]
     ax.plot(x, tau_l4a_xs, color=C[0], ls='-', lw=1.2, label='L4a (Tide only)')
@@ -227,6 +210,22 @@ def plot_fig6():
     ax.xaxis.set_major_locator(MultipleLocator(15))
     ax.yaxis.set_major_locator(MultipleLocator(0.5))
 
+    # (c) Final bed change Delta z_b profile along y = 20 m across x in [70, 130] m
+    ax = axes[2]
+    label_panel(ax, 'c')
+    dz_l4a_xs = (d_l4a['zb'][-1, iy_mid, :] - d_l4a['zb'][0, iy_mid, :]) * 1000.0
+    dz_l4b_xs = (d_l4b['zb'][-1, iy_mid, :] - d_l4b['zb'][0, iy_mid, :]) * 1000.0
+    ax.plot(x, dz_l4a_xs, color=C[0], ls='-', lw=1.2, label='L4a (Tide only)')
+    ax.plot(x, dz_l4b_xs, color=C[1], ls='--', lw=1.2, label='L4b (Wave+current)')
+    ax.axhline(0, color='gray', ls=':', lw=0.6)
+    ax.axvspan(90, 110, color='#888888', alpha=0.35, hatch='///', label='Caisson')
+    ax.set_xlabel('$x$ [m]')
+    ax.set_ylabel(r'$\Delta z_{\mathrm{b}}$ [mm]')
+    ax.set_xlim(70, 130)
+    ax.set_ylim(-1.5, 0.2)
+    ax.legend(loc='lower left', framealpha=0.9, fontsize=6.5)
+    ax.xaxis.set_major_locator(MultipleLocator(15))
+    ax.yaxis.set_major_locator(MultipleLocator(0.5))
     savefig_pub(fig, out_path)
     plt.close(fig)
 
@@ -251,43 +250,9 @@ def plot_fig7():
         ('Cohesive L4b (wave+current)', d_l4b, C[1], '--'),
     ]
 
-    # (a) Scour depth time series at leading edge (90, 20) m
+    # (a) Bed shear stress time series at leading edge
     ax = axes[0, 0]
     label_panel(ax, 'a')
-    for clabel, cdata, ccol, cls in cases:
-        scour_ts = (cdata['zb'][:, iy_mid, ix_lead] - cdata['zb'][0, iy_mid, ix_lead]) * 1000.0
-        ax.plot(t_hr, scour_ts, label=clabel, color=ccol, ls=cls, lw=1.2)
-    ax.axhline(0, color='gray', ls=':', lw=0.6)
-    ax.set_xlabel('Morphological time [hr]')
-    ax.set_ylabel(r'$\Delta z_{\mathrm{b}}$ [mm]')
-    ax.set_xlim(0, 50)
-    ax.set_ylim(-1.4, 0.1)
-    ax.legend(loc='lower left', framealpha=0.9, fontsize=6.5)
-    ax.xaxis.set_major_locator(MultipleLocator(10))
-    ax.yaxis.set_major_locator(MultipleLocator(0.4))
-
-    # (b) Final bed change profile along centerline y = 20 m
-    ax = axes[0, 1]
-    label_panel(ax, 'b')
-    for clabel, cdata, ccol, cls in cases:
-        dz_xs = (cdata['zb'][-1, iy_mid, :] - cdata['zb'][0, iy_mid, :]) * 1000.0
-        ax.plot(x, dz_xs, label=clabel, color=ccol, ls=cls, lw=1.2)
-    ax.axhline(0, color='gray', ls=':', lw=0.6)
-    ax.axvspan(90, 110, color='#888888', alpha=0.35, hatch='///', label='Caisson')
-    ax.set_xlabel('$x$ [m]')
-    ax.set_ylabel(r'$\Delta z_{\mathrm{b}}$ [mm]')
-    ax.set_xlim(70, 130)
-    ax.set_ylim(-1.5, 0.2)
-    ax.legend(loc='lower left', framealpha=0.9, fontsize=6.5)
-    ax.xaxis.set_major_locator(MultipleLocator(15))
-    ax.yaxis.set_major_locator(MultipleLocator(0.5))
-
-    # (c) Bed shear stress time series at leading edge
-    ax = axes[1, 0]
-    label_panel(ax, 'c')
-# Under pure tide, non-cohesive and cohesive L4a experience identical hydrodynamic forcing.
-# To ensure visual distinction where they overlap, Non-cohesive is plotted as a wider solid line
-# and Cohesive L4a is plotted as a dotted line on top, showing both colors and exact coincidence.
     tau_nc = d_l4nc['taub'][:, iy_mid, ix_lead]
     tau_l4a = d_l4a['taub'][:, iy_mid, ix_lead]
     tau_l4b = d_l4b['taub'][:, iy_mid, ix_lead]
@@ -303,6 +268,36 @@ def plot_fig7():
     ax.xaxis.set_major_locator(MultipleLocator(10))
     ax.yaxis.set_major_locator(MultipleLocator(0.5))
 
+    # (b) Scour depth time series at leading edge (90, 20) m
+    ax = axes[0, 1]
+    label_panel(ax, 'b')
+    for clabel, cdata, ccol, cls in cases:
+        scour_ts = (cdata['zb'][:, iy_mid, ix_lead] - cdata['zb'][0, iy_mid, ix_lead]) * 1000.0
+        ax.plot(t_hr, scour_ts, label=clabel, color=ccol, ls=cls, lw=1.2)
+    ax.axhline(0, color='gray', ls=':', lw=0.6)
+    ax.set_xlabel('Morphological time [hr]')
+    ax.set_ylabel(r'$\Delta z_{\mathrm{b}}$ [mm]')
+    ax.set_xlim(0, 50)
+    ax.set_ylim(-1.4, 0.1)
+    ax.legend(loc='lower left', framealpha=0.9, fontsize=6.5)
+    ax.xaxis.set_major_locator(MultipleLocator(10))
+    ax.yaxis.set_major_locator(MultipleLocator(0.4))
+
+    # (c) Final bed change profile along centerline y = 20 m
+    ax = axes[1, 0]
+    label_panel(ax, 'c')
+    for clabel, cdata, ccol, cls in cases:
+        dz_xs = (cdata['zb'][-1, iy_mid, :] - cdata['zb'][0, iy_mid, :]) * 1000.0
+        ax.plot(x, dz_xs, label=clabel, color=ccol, ls=cls, lw=1.2)
+    ax.axhline(0, color='gray', ls=':', lw=0.6)
+    ax.axvspan(90, 110, color='#888888', alpha=0.35, hatch='///', label='Caisson')
+    ax.set_xlabel('$x$ [m]')
+    ax.set_ylabel(r'$\Delta z_{\mathrm{b}}$ [mm]')
+    ax.set_xlim(70, 130)
+    ax.set_ylim(-1.5, 0.2)
+    ax.legend(loc='lower left', framealpha=0.9, fontsize=6.5)
+    ax.xaxis.set_major_locator(MultipleLocator(15))
+    ax.yaxis.set_major_locator(MultipleLocator(0.5))
     # (d) Grouped summary bar chart: max scour & peak tau_b
     ax = axes[1, 1]
     label_panel(ax, 'd')
