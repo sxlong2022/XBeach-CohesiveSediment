@@ -32,7 +32,7 @@ This repository provides the complete modified source code, compilation scripts,
    $$\tau_{\mathrm{ce}}(z) = \tau_{\mathrm{ce},0} \exp(\beta z_{\mathrm{scour}})$$
 
 4. **Continuous Dual-Threshold Mass Erosion**: Activates accelerated bulk remobilization when storm-induced bed shear stress exceeds the macroscopic shear resistance of the consolidated clay matrix:
-   $$E = M_{\mathrm{ero}} \left(\frac{\tau_{\mathrm{b}}}{\tau_{\mathrm{ce}}} - 1\right) + M_{\mathrm{mw}} \left(\frac{\tau_{\mathrm{b}}}{\tau_{\mathrm{mw}}} - 1\right) \quad \text{for } \tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}}$$
+   $$E = M_{\mathrm{ero}} \left(\frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce}}} - 1\right) + M_{\mathrm{mw}} \left(\frac{\tau_{\mathrm{b}} - \tau_{\mathrm{mw}}}{\tau_{\mathrm{mw}}}\right) \quad \text{for } \tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}}$$
 
 5. **Integrated NetCDF Output**: Standardized global exports of cohesive erosion rate (`ero_coh`), deposition flux (`depo_coh`), and evolved bed strength (`tau_c_bed`) alongside hydrodynamics (`taubx`, `tauby`, `zs`) for downstream structural-geotechnical coupling.
 
@@ -145,12 +145,12 @@ XBeach-CohesiveSediment/
 ├── src/                    # Fortran source code
 │   ├── xbeach/             # Main executable driver (xbeach.F90)
 │   └── xbeachlibrary/      # Core numerical library
-│       ├── params.def      # Cohesive parameter definitions
-│       ├── variables.def   # Cohesive spatial field definitions
-│       ├── morphevolution.F90 # Partheniades, Krone, hardening, and mass erosion
-│       ├── initialize.F90  # Initial bed strength & geometry allocation
-│       └── varoutput.F90   # NetCDF output registration
+│       ├── params.def      # Cohesive parameter definitions (sedtype, tau_ce, M_ero, ...)
+│       ├── variables.def   # Cohesive spatial field definitions (tau_c_bed, ero_coh, depo_coh)
+│       ├── initialize.F90  # Startup consistency validation & memory allocation (sed_init)
+│       └── morphevolution.F90 # Dynamic strength hardening & cohesive flux evaluation (transus)
 ├── tests/                  # Four-tier verification & validation suite
+│   ├── oe_style.py         # Publication figure styling helper module
 │   ├── L1_analytical/      # Machine-precision arithmetic verification
 │   ├── L2_1D_flume/        # 1D uniform channel consistency test
 │   ├── L3_obstacle_scour/  # 2D obstacle flow contraction test
