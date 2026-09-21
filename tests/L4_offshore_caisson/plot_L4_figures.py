@@ -285,9 +285,15 @@ def plot_fig7():
     # (c) Bed shear stress time series at leading edge
     ax = axes[1, 0]
     label_panel(ax, 'c')
-    for clabel, cdata, ccol, cls in cases:
-        tau_ts = cdata['taub'][:, iy_mid, ix_lead]
-        ax.plot(t_hr, tau_ts, label=clabel, color=ccol, ls=cls, lw=1.2)
+# Under pure tide, non-cohesive and cohesive L4a experience identical hydrodynamic forcing.
+# To ensure visual distinction where they overlap, Non-cohesive is plotted as a wider solid line
+# and Cohesive L4a is plotted as a dotted line on top, showing both colors and exact coincidence.
+    tau_nc = d_l4nc['taub'][:, iy_mid, ix_lead]
+    tau_l4a = d_l4a['taub'][:, iy_mid, ix_lead]
+    tau_l4b = d_l4b['taub'][:, iy_mid, ix_lead]
+    ax.plot(t_hr, tau_nc, label='Non-cohesive (original)', color=C[2], ls='-', lw=2.4, alpha=0.85)
+    ax.plot(t_hr, tau_l4a, label='Cohesive L4a (tide only)', color=C[0], ls=':', lw=1.8)
+    ax.plot(t_hr, tau_l4b, label='Cohesive L4b (wave+current)', color=C[1], ls='--', lw=1.2)
     ax.axhline(0.30, color='gray', ls=':', lw=0.8, label=r'$\tau_{\mathrm{ce}} = 0.30$ Pa')
     ax.set_xlabel('Morphological time [hr]')
     ax.set_ylabel(r'$\tau_{\mathrm{b}}$ [Pa]')
