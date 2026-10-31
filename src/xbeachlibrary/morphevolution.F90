@@ -522,7 +522,8 @@ contains
                      tau_ce_loc_coh = s%tau_c_bed(i,j)
                      if (tau_b_coh > tau_ce_loc_coh) then
                         if (par%tau_mw > 0.d0 .and. tau_b_coh >= par%tau_mw) then
-                           ero_pk_coh = par%M_mw * (tau_b_coh - par%tau_mw) / par%tau_mw
+                           ero_pk_coh = par%M_ero * (par%tau_mw / tau_ce_loc_coh - 1.d0) + &
+                                        par%M_mw * (tau_b_coh - par%tau_mw) / par%tau_mw
                         else
                            ero_pk_coh = par%M_ero * (tau_b_coh / tau_ce_loc_coh - 1.d0)
                         endif
@@ -572,7 +573,8 @@ contains
                   tau_ce_loc_coh  = s%tau_c_bed(i,j)
                   if (tau_b_coh > tau_ce_loc_coh) then
                      if (par%tau_mw > 0.d0 .and. tau_b_coh >= par%tau_mw) then
-                        ero_pk_coh = par%M_mw * (tau_b_coh - par%tau_mw) / par%tau_mw
+                        ero_pk_coh = par%M_ero * (par%tau_mw / tau_ce_loc_coh - 1.d0) + &
+                                     par%M_mw * (tau_b_coh - par%tau_mw) / par%tau_mw
                      else
                         ero_pk_coh = par%M_ero * (tau_b_coh / tau_ce_loc_coh - 1.d0)
                      endif
