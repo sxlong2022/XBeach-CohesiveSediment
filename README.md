@@ -13,7 +13,7 @@
 **XBeach-CohesiveSediment** is an open-source extension developed on the stable codebase of **XBeach v1.24 (Kingsday release / SVN revision 5583, Deltares)**, extending its capabilities from cohesionless sands to **deep marine soft clays and cohesive sediments**.
 
 While standard XBeach (v1.24) relies on non-cohesive sediment transport formulations (Soulsby–van Rijn based on grain diameter $D_{50}$ and the Shields curve), this extension implements a fully coupled cohesive sediment constitutive framework into the depth-averaged shallow-water solver. This enables project-scale, storm-duration simulations of cohesive seabed morphodynamics and localized scour around marine infrastructure under combined tidal currents and phase-resolving non-hydrostatic waves.
-This repository provides the complete modified source code, compilation scripts, and four-tier validation benchmarks described in:
+This repository provides the complete modified source code, compilation scripts, and four-tier verification and benchmark evaluation hierarchy described in:
 
 > **"Cohesive Soft Clay Scour Around Offshore Caissons Under Wave–Current Interaction Using Extended XBeach"**  
 > *Ocean Engineering* (Elsevier).
@@ -31,8 +31,18 @@ This repository provides the complete modified source code, compilation scripts,
 3. **Sanford & Maa (2001) Depth-Hardening Resistance**: Captures self-weight consolidation through an exponential increase in critical shear stress with scour depth, producing an asymptotic self-limiting scour regime:
    $$\tau_{\mathrm{ce}}(z) = \tau_{\mathrm{ce},0} \exp(\beta z_{\mathrm{scour}})$$
 
-4. **Continuous Dual-Threshold Mass Erosion**: Activates accelerated bulk remobilization when storm-induced bed shear stress exceeds the macroscopic shear resistance of the consolidated clay matrix:
-   $$E = M_{\mathrm{ero}} \left(\frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce}}} - 1\right) + M_{\mathrm{mw}} \left(\frac{\tau_{\mathrm{b}} - \tau_{\mathrm{mw}}}{\tau_{\mathrm{mw}}}\right) \quad \text{for } \tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}}$$
+4. **Continuous Additive Mass Erosion**: Activates accelerated bulk remobilization when storm-induced bed shear stress exceeds the macroscopic shear resistance of the consolidated clay matrix. The surface branch supplies the baseline term of the mass-erosion branch, so both branches join continuously at $\tau_{\mathrm{b}} = \tau_{\mathrm{mw}}$:
+   $$E = \begin{cases} M_{\mathrm{ero}} \left(\dfrac{\tau_{\mathrm{b}}}{\tau_{\mathrm{ce}}} - 1\right), & \tau_{\mathrm{ce}} < \tau_{\mathrm{b}} < \tau_{\mathrm{mw}} \\[6pt] M_{\mathrm{ero}} \left(\dfrac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce}}} - 1\right) + M_{\mathrm{mw}} \left(\dfrac{\tau_{\mathrm{b}} - \tau_{\mathrm{mw}}}{\tau_{\mathrm{mw}}}\right), & \tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}} \end{cases}$$
+
+   **Parameter monotonicity ordering.** The coefficients must satisfy
+   $$\frac{M_{\mathrm{mw}}}{M_{\mathrm{ero}}} \ge \frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce}}}$$
+   so the erosion rate is non-decreasing across $\tau_{\mathrm{mw}}$. This constraint keeps accelerated failure ordered with respect to the surface branch.
+
+   **Hysteretic non-transport deadband.** The stress interval $\tau_{\mathrm{cd}} < \tau_{\mathrm{b}} < \tau_{\mathrm{ce}}$ forms a hysteretic non-transport deadband. Neither erosion nor deposition acts inside it, so the bed state depends on the loading path.
+
+   **Asymptotic strength cap.** Because $\tau_{\mathrm{ce}}(z)$ hardens exponentially, bulk remobilization stops where local strength reaches the mobilization threshold:
+   $$z^{*} = \frac{1}{\beta} \ln\!\left(\frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce},0}}\right)$$
+   This cap bounds the depth of mass erosion. For $\beta = 0$ the strength profile is uniform and no finite cap exists.
 
 5. **Integrated NetCDF Output**: Standardized global exports of cohesive erosion rate (`ero_coh`), deposition flux (`depo_coh`), and evolved bed strength (`tau_c_bed`) alongside hydrodynamics (`taubx`, `tauby`, `zs`) for downstream structural-geotechnical coupling.
 
@@ -88,9 +98,9 @@ Verify compilation:
 
 ---
 
-## Validation & Test Hierarchy
+## Verification and Benchmark Evaluation Hierarchy
 
-Test cases demonstrating the four-tier verification hierarchy are located in `tests/`:
+Test cases implementing the four-tier verification and benchmark evaluation hierarchy are located in `tests/`:
 
 ### Level 1: Analytical Verification (`tests/L1_analytical/`)
 Verifies arithmetic exactness against closed-form analytical solutions for single-threshold and dual-threshold erosion branching.
@@ -149,7 +159,7 @@ XBeach-CohesiveSediment/
 │       ├── variables.def   # Cohesive spatial field definitions (tau_c_bed, ero_coh, depo_coh)
 │       ├── initialize.F90  # Startup consistency validation & memory allocation (sed_init)
 │       └── morphevolution.F90 # Dynamic strength hardening & cohesive flux evaluation (transus)
-├── tests/                  # Four-tier verification & validation suite
+├── tests/                  # Four-tier verification and benchmark evaluation suite
 │   ├── oe_style.py         # Publication figure styling helper module
 │   ├── L1_analytical/      # Machine-precision arithmetic verification
 │   ├── L2_1D_flume/        # 1D uniform channel consistency test
