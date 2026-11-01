@@ -142,9 +142,20 @@ cd tests/L4_offshore_caisson
 cd L4a_tide && ../../../src/xbeach/xbeach && cd ..
 cd L4b_wave && ../../../src/xbeach/xbeach && cd ..
 cd L4_noncohesive && ../../../src/xbeach/xbeach && cd ..
-# Plot comparative figures
+# Plot comparative figures (generates Fig. 5, Fig. 6, Fig. 7)
 python3 plot_L4_figures.py
 ```
+
+### Full Paper Figure Reproduction (Figures 1–9)
+In addition to automated numerical verification, publication-quality 600-dpi figure reproduction scripts matching *Ocean Engineering* format (`oe_style.py`) are provided:
+- **Fig. 1**: Code architecture and morphodynamic feedback flowchart (`python3 tests/plot_Fig1_flowchart.py`)
+- **Fig. 2**: L1 analytical unit-test verification curves (`python3 tests/L1_analytical/plot_L1.py`)
+- **Fig. 3**: L2 1D flume hydrodynamic-morphodynamic consistency (`python3 tests/L2_1D_flume/plot_L2.py`)
+- **Fig. 4**: L3 2D obstacle scour pit and transects (`python3 tests/L3_obstacle_scour/plot_L3.py`)
+- **Figs. 5–7**: L4 caisson scour under tide and wave–current forcing (`python3 tests/L4_offshore_caisson/plot_L4_figures.py`)
+- **Fig. 8**: Parametric sensitivity sweeps for $\beta$, $M_{\mathrm{ero}}$, and $\tau_{\mathrm{cd}}$ (`python3 tests/sensitivity/plot_Fig8_sensitivity.py`)
+- **Fig. 9**: Buckingham $\Pi$ dimensionless scaling curves and analytical equilibrium law [Eq. (10)] (`python3 tests/sensitivity/plot_Fig9_dimensionless.py`)
+All output images are saved to `tests/figures/`.
 
 ---
 
@@ -159,12 +170,15 @@ XBeach-CohesiveSediment/
 │       ├── variables.def   # Cohesive spatial field definitions (tau_c_bed, ero_coh, depo_coh)
 │       ├── initialize.F90  # Startup consistency validation & memory allocation (sed_init)
 │       └── morphevolution.F90 # Dynamic strength hardening & cohesive flux evaluation (transus)
-├── tests/                  # Four-tier verification and benchmark evaluation suite
+├── tests/                  # Four-tier verification suite & full figure reproduction (Figs 1–9)
 │   ├── oe_style.py         # Publication figure styling helper module
-│   ├── L1_analytical/      # Machine-precision arithmetic verification
-│   ├── L2_1D_flume/        # 1D uniform channel consistency test
-│   ├── L3_obstacle_scour/  # 2D obstacle flow contraction test
-│   └── L4_offshore_caisson/# Offshore foundation scour benchmarks
+│   ├── figures/            # Output folder for generated 600-dpi publication figures
+│   ├── plot_Fig1_flowchart.py # Fig. 1 conceptual workflow flowchart
+│   ├── L1_analytical/      # Tier 1: arithmetic verification & Fig. 2 plot script
+│   ├── L2_1D_flume/        # Tier 2: 1D flume coupling & Fig. 3 plot script
+│   ├── L3_obstacle_scour/  # Tier 3: 2D obstacle scour & Fig. 4 plot script
+│   ├── L4_offshore_caisson/# Tier 4: offshore caisson benchmarks & Figs. 5–7 plot script
+│   └── sensitivity/        # Section 5: parametric sensitivity & Figs. 8–9 plot scripts
 ├── scripts/                # Header generation scripts (generate.py)
 ├── configure.ac            # GNU Autotools configuration script
 ├── Makefile.am             # Automake build definitions

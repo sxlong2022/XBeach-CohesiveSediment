@@ -64,3 +64,6 @@ desktop.ini
 *~
 *.swp
 *.bak
+
+# Generated publication figures
+tests/figures/*.png
