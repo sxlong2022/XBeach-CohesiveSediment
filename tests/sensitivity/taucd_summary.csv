@@ -1,0 +1,7 @@
+# NOTE: All cases identical because tau_b >> tau_cd throughout simulation
+# Physical conclusion: Krone deposition inactive under strong hydrodynamic forcing
+tau_cd_Pa,max_scour_mm,final_scour_mm,taub_max_Pa
+0.02,22.56260,22.56260,21.95452
+0.05,22.56260,22.56260,21.95452
+0.10,22.56260,22.56260,21.95452
+0.20,22.56260,22.56260,21.95452
