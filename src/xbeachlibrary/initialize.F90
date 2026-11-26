@@ -1501,6 +1501,12 @@ contains
          if (par%tau_mw == -123.d0) par%tau_mw = 0.d0                 ! default: disabled
          if (par%M_mw   == -123.d0) par%M_mw   = par%M_ero
          if (par%beta_tc == -123.d0) par%beta_tc = 0.d0               ! default: uniform tau_c
+         if (par%tau_mw > 0.d0 .and. par%M_mw > 0.d0) then
+            if (par%M_mw / par%M_ero < par%tau_mw / par%tau_ce) then
+               call writelog('lws','(a)','WARNING: sedtype=1 has M_mw/M_ero < tau_mw/tau_ce (accelerated mass-erosion slope not satisfied)')
+            endif
+         endif
+         call writelog('ls','(a)',' Cohesive mode (sedtype=1): cohesive bedload=0, Exner source-sink active')
          ! Initialise tau_c_bed spatial field
          if (.not. associated(s%tau_c_bed)) allocate(s%tau_c_bed(s%nx+1, s%ny+1))
          if (.not. associated(s%ero_coh))   allocate(s%ero_coh(s%nx+1, s%ny+1))
