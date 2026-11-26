@@ -25,26 +25,50 @@ This repository provides the complete modified source code, compilation scripts,
 ## Key Model Features
 
 1. **Partheniades (1965) Surface Erosion Law**: Parameterizes inter-particle electrochemical detachment governed by excess bed shear stress:
-   $$E = M_{\mathrm{ero}} \left(\frac{\tau_{\mathrm{b}}}{\tau_{\mathrm{ce}}} - 1\right) \quad \text{for } \tau_{\mathrm{b}} > \tau_{\mathrm{ce}}$$
+
+   $$
+   E = M_{\mathrm{ero}} \left(\frac{\tau_{\mathrm{b}}}{\tau_{\mathrm{ce}}} - 1\right) \quad \text{for } \tau_{\mathrm{b}} > \tau_{\mathrm{ce}}
+   $$
 
 2. **Krone (1962) Floc Deposition Formulation**: Represents the probability of settling floc adhesion under decelerating slack-water flows:
-   $$D = w_{\mathrm{s}} \, c_{\mathrm{b}} \left(1 - \frac{\tau_{\mathrm{b}}}{\tau_{\mathrm{cd}}}\right) \quad \text{for } \tau_{\mathrm{b}} < \tau_{\mathrm{cd}}$$
+
+   $$
+   D = w_{\mathrm{s}} \, c_{\mathrm{b}} \left(1 - \frac{\tau_{\mathrm{b}}}{\tau_{\mathrm{cd}}}\right) \quad \text{for } \tau_{\mathrm{b}} < \tau_{\mathrm{cd}}
+   $$
 
 3. **Sanford & Maa (2001) Depth-Hardening Resistance**: Captures self-weight consolidation through an exponential increase in critical shear stress with scour depth, producing an asymptotic self-limiting scour regime:
-   $$\tau_{\mathrm{ce}}(z) = \tau_{\mathrm{ce},0} \exp(\beta z_{\mathrm{scour}})$$
 
-4. **Continuous Mass Erosion with Depth-Hardening Closure**: Activates accelerated bulk remobilization when storm-induced bed shear stress exceeds the macroscopic shear resistance of the consolidated clay matrix. The surface branch supplies the baseline term of the mass-erosion branch, so both branches join continuously at $\tau_{\mathrm{b}} = \tau_{\mathrm{mw}}$. Above the depth-hardening cap $z^{*}$ the local strength has already reached the mobilization threshold, so the surface term vanishes and erosion reduces to the pure mass-erosion rate:
-   $$E = \begin{cases} M_{\mathrm{ero}} \left(\dfrac{\tau_{\mathrm{b}}}{\tau_{\mathrm{ce}}} - 1\right), & \tau_{\mathrm{ce}} < \tau_{\mathrm{b}} < \tau_{\mathrm{mw}} \\[6pt] M_{\mathrm{ero}} \left(\dfrac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce}}} - 1\right) + M_{\mathrm{mw}} \left(\dfrac{\tau_{\mathrm{b}} - \tau_{\mathrm{mw}}}{\tau_{\mathrm{mw}}}\right), & \tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}}, \; z < z^{*} \\[6pt] M_{\mathrm{mw}} \left(\dfrac{\tau_{\mathrm{b}} - \tau_{\mathrm{mw}}}{\tau_{\mathrm{mw}}}\right), & \tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}}, \; z \ge z^{*} \end{cases}$$
+   $$
+   \tau_{\mathrm{ce}}(z) = \tau_{\mathrm{ce},0} \exp(\beta z_{\mathrm{scour}})
+   $$
+
+4. **Continuous Mass Erosion with Depth-Hardening Closure**: Activates accelerated bulk remobilization when storm-induced bed shear stress exceeds the macroscopic shear resistance of the consolidated clay matrix. The surface branch supplies the baseline term of the mass-erosion branch, so both branches join continuously at $\tau_{\mathrm{b}} = \tau_{\mathrm{mw}}$. Above the depth-hardening cap $z^{\ast}$ the local strength has already reached the mobilization threshold, so the surface term vanishes and erosion reduces to the pure mass-erosion rate:
+
+   $$
+   E = \begin{cases}
+   M_{\mathrm{ero}} \left(\dfrac{\tau_{\mathrm{b}}}{\tau_{\mathrm{ce}}} - 1\right), & \tau_{\mathrm{ce}} < \tau_{\mathrm{b}} < \tau_{\mathrm{mw}} \\
+   M_{\mathrm{ero}} \left(\dfrac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce}}} - 1\right) + M_{\mathrm{mw}} \left(\dfrac{\tau_{\mathrm{b}} - \tau_{\mathrm{mw}}}{\tau_{\mathrm{mw}}}\right), & \tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}}, \; z < z^{\ast} \\
+   M_{\mathrm{mw}} \left(\dfrac{\tau_{\mathrm{b}} - \tau_{\mathrm{mw}}}{\tau_{\mathrm{mw}}}\right), & \tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}}, \; z \ge z^{\ast}
+   \end{cases}
+   $$
 
    **Parameter monotonicity ordering.** The coefficients must satisfy
-   $$\frac{M_{\mathrm{mw}}}{M_{\mathrm{ero}}} \ge \frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce}}}$$
+
+   $$
+   \frac{M_{\mathrm{mw}}}{M_{\mathrm{ero}}} \ge \frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce}}}
+   $$
+
    so the erosion rate is non-decreasing across $\tau_{\mathrm{mw}}$. This constraint keeps accelerated failure ordered with respect to the surface branch.
 
    **Hysteretic non-transport deadband.** The stress interval $\tau_{\mathrm{cd}} < \tau_{\mathrm{b}} < \tau_{\mathrm{ce}}$ forms a hysteretic non-transport deadband. Neither erosion nor deposition acts inside it, so the bed state depends on the loading path.
 
    **Asymptotic strength cap.** Because $\tau_{\mathrm{ce}}(z)$ hardens exponentially, bulk remobilization stops where local strength reaches the mobilization threshold:
-   $$z^{*} = \frac{1}{\beta} \ln\!\left(\frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce},0}}\right)$$
-   This cap bounds the depth of mass erosion. For $\beta = 0$ the strength profile is uniform, $z^{*} \to \infty$, and the middle branch applies over the whole erodible column.
+
+   $$
+   z^{\ast} = \frac{1}{\beta} \ln\left(\frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce},0}}\right)
+   $$
+
+   This cap bounds the depth of mass erosion. For $\beta = 0$ the strength profile is uniform, $z^{\ast} \to \infty$, and the middle branch applies over the whole erodible column.
 
 5. **Integrated NetCDF Output**: Standardized global exports of cohesive erosion rate (`ero_coh`), deposition flux (`depo_coh`), and evolved bed strength (`tau_c_bed`) alongside hydrodynamics (`taubx`, `tauby`, `zs`) for downstream structural-geotechnical coupling.
 
@@ -114,12 +138,12 @@ Test cases implementing the four-tier verification and benchmark evaluation hier
 
 ### Level 1: Analytical Verification (`tests/L1_analytical/`)
 
-Verifies arithmetic exactness against closed-form solutions for the surface branch, the mass-erosion branch below the depth-hardening cap, and the $z \ge z^{*}$ closure.
+Verifies arithmetic exactness against closed-form solutions for the surface branch, the mass-erosion branch below the depth-hardening cap, and the $z \ge z^{\ast}$ closure.
 
 | Script | Purpose |
 |---|---|
 | `make_L1.py` / `check_L1.py` | Surface branch only ($\tau_{\mathrm{mw}} = 0$, hydrostatic column) |
-| `make_L1b.py` / `check_L1b.py` | $z \ge z^{*}$ mass-erosion branch on a driven flume ($\tau_{\mathrm{b}} \approx 1.9$ Pa) |
+| `make_L1b.py` / `check_L1b.py` | $z \ge z^{\ast}$ mass-erosion branch on a driven flume ($\tau_{\mathrm{b}} \approx 1.9$ Pa) |
 | `make_L1_ABC.py` | Three sub-tests A/B/C isolating $\tau_{\mathrm{mw}} = 0$, `0.5` Pa, and `1000` Pa |
 | `plot_L1.py` | Fig. 2 |
 
@@ -134,7 +158,7 @@ python3 check_L1b.py
 python3 make_L1_ABC.py --xbeach ../../src/xbeach/xbeach
 ```
 
-`check_L1b.py` reports a relative error of $0.00\%$ against the $z \ge z^{*}$ closed form, and the A/B/C sub-tests match Eq. (6) to machine precision.
+`check_L1b.py` reports a relative error of $0.00\%$ against the $z \ge z^{\ast}$ closed form, and the A/B/C sub-tests match Eq. (6) to machine precision.
 
 ### Level 2: 1D Flume Hydro-Morphodynamic Consistency (`tests/L2_1D_flume/`)
 
