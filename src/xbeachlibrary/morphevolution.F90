@@ -64,7 +64,8 @@ contains
       real*8                                   :: Ssmtot, dzbds,  Sbmtot ! Lodewijk: for magnitude of sediment transport (bed slope effect)
       real*8                                   :: pardum
       ! Cohesive sediment scratch variables (Partheniades-Krone)
-      real*8                                   :: tau_b_coh, tau_ce_loc_coh, ero_pk_coh, depo_pk_coh, cc_vol_coh, z_scour_coh
+      real*8                                   :: tau_b_coh, tau_ce_loc_coh, ero_pk_coh, z_scour_coh
+      real*8                                   :: gamma_coh, exp_ero_coh, fac_coh
       
       !include 's.ind'
       !include 's.inp'
@@ -190,42 +191,45 @@ contains
 
       endif
 
-      ! calculate equilibrium concentration/sediment source
-      select case (par%form)
-       case (FORM_SOULSBY_VANRIJN,FORM_VANTHIEL_VANRIJN,FORM_VANRIJN1993)
-         ! Soulsby van Rijn and Van Thiel de Vries & Reniers 2008 formulations
-         call sedtransform(s,par)
-       case (FORM_NIELSEN2006)
-         call Nielsen2006(s,par)
-         if (par%bulk==0) then
-            return
-         endif
-       case (FORM_INTRASEDTR)
-         call intra_sedtr(s,par)       
+      ! calculate equilibrium concentration/sediment source (non-cohesive only)
+      if (par%sedtype == 0) then
+         select case (par%form)
+          case (FORM_SOULSBY_VANRIJN,FORM_VANTHIEL_VANRIJN,FORM_VANRIJN1993)
+            ! Soulsby van Rijn and Van Thiel de Vries & Reniers 2008 formulations
+            call sedtransform(s,par)
+          case (FORM_NIELSEN2006)
+            call Nielsen2006(s,par)
+            if (par%bulk==0) then
+               return
+            endif
+          case (FORM_INTRASEDTR)
+            call intra_sedtr(s,par)
 
-       case (FORM_MCCALL_VANRIJN)
-         call mccall_vanrijn(s,par)
-         if (par%bulk==0) then
-            return
-         endif
-      end select
+          case (FORM_MCCALL_VANRIJN)
+            call mccall_vanrijn(s,par)
+            if (par%bulk==0) then
+               return
+            endif
+         end select
 
-      ! compute reduction factor for sediment sources due to presence of hard layers
-      do jg = 1,par%ngd
-         do j=1,s%ny+1
-            do i=1,s%nx+1
-               exp_ero = par%morfac*par%dt/(1.d0-par%por)*s%hh(i,j)*(s%ceqsg(i,j,jg)*s%pbbed(i,j,1,jg)/s%Tsg(i,j,jg) &
-               + s%ceqbg(i,j,jg)*s%pbbed(i,j,1,jg)/par%dt)
-               ! limit erosion to available sediment on top of hard layer wwvv changed tiny into epsilon
-               fac(i,j,jg) = min(1.d0,s%structdepth(i,j)*s%pbbed(i,j,1,jg)/max(epsilon(0.d0),exp_ero) )
-               !if (fac(i,j,jg)*exp_ero > dzbed(i,j,1)*pbbed(i,j,1,jg)) then
-               !   limit erosion to available sand in top layer
-               !   fac(i,j,jg) = min(fac(i,j,jg),dzbed(i,j,1)*pbbed(i,j,1,jg)/max(tiny(0.d0),exp_ero) )
-               !   write(*,*)'WARNING: expected erosion from top layer is larger than available sand in top layer'
-               !endif
+         ! compute reduction factor for sediment sources due to presence of hard layers
+         do jg = 1,par%ngd
+            do j=1,s%ny+1
+               do i=1,s%nx+1
+                  exp_ero = par%morfac*par%dt/(1.d0-par%por)*s%hh(i,j)*(s%ceqsg(i,j,jg)*s%pbbed(i,j,1,jg)/s%Tsg(i,j,jg) &
+                  + s%ceqbg(i,j,jg)*s%pbbed(i,j,1,jg)/par%dt)
+                  ! limit erosion to available sediment on top of hard layer wwvv changed tiny into epsilon
+                  fac(i,j,jg) = min(1.d0,s%structdepth(i,j)*s%pbbed(i,j,1,jg)/max(epsilon(0.d0),exp_ero) )
+               enddo
             enddo
          enddo
-      enddo
+      else
+         s%ceqbg = 0.d0
+         s%ceqsg = 0.d0
+         s%Subg  = 0.d0
+         s%Svbg  = 0.d0
+         fac     = 1.d0
+      endif
 
       ! compute diffusion coefficient
       s%Dc = par%facDc*s%nuh
@@ -509,6 +513,10 @@ contains
          end do
          !
          Svb = pbbedv*Svb
+         if (par%sedtype == 1) then
+            Sub = 0.d0
+            Svb = 0.d0
+         endif
          !
          ! BRJ: implicit concentration update (compute sources first, sink must be computed after updating actual sed.conc.)
          !
@@ -518,47 +526,67 @@ contains
                   ! Changed to hh from hold by RJ (13072009) !**2/max(hh(i,j),par%hmin)
                   ! ---- Erosion: cohesive (Partheniades 1965) or non-cohesive ----
                   if (par%sedtype == 1) then
-                     tau_b_coh     = dsqrt(s%taubx(i,j)**2 + s%tauby(i,j)**2)
-                     tau_ce_loc_coh = s%tau_c_bed(i,j)
-                     if (tau_b_coh > tau_ce_loc_coh) then
-                        if (par%tau_mw > 0.d0 .and. tau_b_coh >= par%tau_mw) then
-                           ero_pk_coh = par%M_ero * (par%tau_mw / tau_ce_loc_coh - 1.d0) + &
-                                        par%M_mw * (tau_b_coh - par%tau_mw) / par%tau_mw
+                     if (s%wetz(i,j) == 1) then
+                        tau_b_coh      = dsqrt(s%taubx(i,j)**2 + s%tauby(i,j)**2)
+                        tau_ce_loc_coh = s%tau_c_bed(i,j)
+                        if (tau_b_coh > tau_ce_loc_coh) then
+                           if (par%tau_mw > 0.d0 .and. tau_b_coh >= par%tau_mw) then
+                              if (tau_ce_loc_coh < par%tau_mw) then
+                                 ero_pk_coh = par%M_ero * (par%tau_mw / tau_ce_loc_coh - 1.d0) + &
+                                              par%M_mw * (tau_b_coh - par%tau_mw) / par%tau_mw
+                              else
+                                 ero_pk_coh = par%M_mw * (tau_b_coh - tau_ce_loc_coh) / par%tau_mw
+                              endif
+                           else
+                              ero_pk_coh = par%M_ero * (tau_b_coh / tau_ce_loc_coh - 1.d0)
+                           endif
                         else
-                           ero_pk_coh = par%M_ero * (tau_b_coh / tau_ce_loc_coh - 1.d0)
+                           ero_pk_coh = 0.d0
                         endif
                      else
+                        tau_b_coh  = 0.d0
                         ero_pk_coh = 0.d0
                      endif
                      s%ero(i,j,jg)  = ero_pk_coh / par%rhos
                      s%ero_coh(i,j) = ero_pk_coh
+                     if (par%struct == 1) then
+                        exp_ero_coh = par%morfac * par%dt / (1.d0 - par%por) * s%ero(i,j,jg)
+                        fac_coh     = min(1.d0, s%structdepth(i,j) / max(epsilon(0.d0), exp_ero_coh))
+                        s%ero(i,j,jg)  = fac_coh * s%ero(i,j,jg)
+                        s%ero_coh(i,j) = fac_coh * s%ero_coh(i,j)
+                     endif
+                     ! ---- Implicit cc update with mass-consistent Krone deposition ----
+                     if (s%wetz(i,j) == 1 .and. par%tau_cd > 0.d0 .and. tau_b_coh < par%tau_cd) then
+                        gamma_coh = (par%ws_mud / max(s%hh(i,j), par%hmin)) * &
+                                    (1.d0 - tau_b_coh / par%tau_cd)
+                     else
+                        gamma_coh = 0.d0
+                     endif
+                     if (s%wetz(i,j) == 1) then
+                        cc(i,j) = (s%hold(i,j) * cc(i,j) - par%dt * ( &
+                                  (Sus(i,j)*s%dnu(i,j) - Sus(i-1,j)*s%dnu(i-1,j) + &
+                                   Svs(i,j)*s%dsv(i,j) - Svs(i,j-1)*s%dsv(i,j-1)) * s%dsdnzi(i,j) - &
+                                   s%ero(i,j,jg))) / (1.d0 + par%dt * gamma_coh)
+                        cc(i,j) = max(cc(i,j), 0.0d0)
+                        cc(i,j) = min(cc(i,j), par%cmax * s%hh(i,j))
+                        s%depo_ex(i,j,jg) = gamma_coh * cc(i,j)       ! [m/s] volumetric bed rate (cc=h*C_vol [m], gamma_coh [1/s])
+                     else
+                        s%depo_ex(i,j,jg) = max(0.0d0, s%hold(i,j) * cc(i,j)) / max(par%dt, epsilon(0.d0))
+                        cc(i,j) = 0.0d0
+                     endif
+                     s%depo_coh(i,j)   = par%rhos * s%depo_ex(i,j,jg) ! [kg/m2/s] mass deposition flux
                   else
                      ! --- Original non-cohesive Van Rijn / Soulsby transport ---
                      s%ero(i,j,jg) = fac(i,j,jg)*s%hh(i,j)*s%ceqsg(i,j,jg)*s%pbbed(i,j,1,jg)/s%Tsg(i,j,jg)
-                  endif
-                  ! ---- Implicit cc update (both paths) ----
-                  ! depo_ex(i,j,jg) = max(hold(i,j),0.01d0)*cc(i,j)/Tsg(i,j,jg)
-                  ! BRJ: the volume in the water column is updated, not the volume concentration.
-                  cc(i,j) = (par%dt*s%Tsg(i,j,jg))/(par%dt+s%Tsg(i,j,jg))* &
-                  (s%hold(i,j)*cc(i,j)/par%dt -((Sus(i,j)*s%dnu(i,j)-Sus(i-1,j)*s%dnu(i-1,j)+&
-                  Svs(i,j)*s%dsv(i,j)-Svs(i,j-1)*s%dsv(i,j-1))*s%dsdnzi(i,j)-&
-                  s%ero(i,j,jg)))
-                  cc(i,j)=max(cc(i,j),0.0d0) ! Jaap: negative cc's are possible...
-                  cc(i,j)=min(cc(i,j),par%cmax*s%hh(i,j))
-                  ! ---- Deposition: cohesive (Krone 1962) or non-cohesive ----
-                  if (par%sedtype == 1) then
-                     cc_vol_coh = cc(i,j) / max(s%hh(i,j), par%hmin)
-                     if (tau_b_coh < par%tau_cd) then
-                        depo_pk_coh = par%ws_mud * (cc_vol_coh * par%rhos) &
-                                      * (1.d0 - tau_b_coh / par%tau_cd)
-                     else
-                        depo_pk_coh = 0.d0
-                     endif
-                     s%depo_coh(i,j)   = depo_pk_coh
-                     s%depo_ex(i,j,jg) = depo_pk_coh / par%rhos
-                  else
+                     ! ---- Implicit cc update (non-cohesive) ----
+                     cc(i,j) = (par%dt*s%Tsg(i,j,jg))/(par%dt+s%Tsg(i,j,jg))* &
+                     (s%hold(i,j)*cc(i,j)/par%dt -((Sus(i,j)*s%dnu(i,j)-Sus(i-1,j)*s%dnu(i-1,j)+&
+                     Svs(i,j)*s%dsv(i,j)-Svs(i,j-1)*s%dsv(i,j-1))*s%dsdnzi(i,j)-&
+                     s%ero(i,j,jg)))
+                     cc(i,j)=max(cc(i,j),0.0d0) ! Jaap: negative cc's are possible...
+                     cc(i,j)=min(cc(i,j),par%cmax*s%hh(i,j))
                      s%depo_ex(i,j,jg) = cc(i,j)/s%Tsg(i,j,jg)
-                  endif   ! sedtype depo
+                  endif
 
                enddo
             enddo
@@ -566,48 +594,64 @@ contains
          else
             j=1
             do i=imin_zs,imax_zs
-               ! Changed to hh from hold by RJ (13072009) !**2/max(hh(i,j),par%hmin)
-               ! ---- Erosion: cohesive (Partheniades 1965) or non-cohesive ----
                if (par%sedtype == 1) then
-                  tau_b_coh      = dsqrt(s%taubx(i,j)**2 + s%tauby(i,j)**2)
-                  tau_ce_loc_coh  = s%tau_c_bed(i,j)
-                  if (tau_b_coh > tau_ce_loc_coh) then
-                     if (par%tau_mw > 0.d0 .and. tau_b_coh >= par%tau_mw) then
-                        ero_pk_coh = par%M_ero * (par%tau_mw / tau_ce_loc_coh - 1.d0) + &
-                                     par%M_mw * (tau_b_coh - par%tau_mw) / par%tau_mw
+                  if (s%wetz(i,j) == 1) then
+                     tau_b_coh      = dsqrt(s%taubx(i,j)**2 + s%tauby(i,j)**2)
+                     tau_ce_loc_coh = s%tau_c_bed(i,j)
+                     if (tau_b_coh > tau_ce_loc_coh) then
+                        if (par%tau_mw > 0.d0 .and. tau_b_coh >= par%tau_mw) then
+                           if (tau_ce_loc_coh < par%tau_mw) then
+                              ero_pk_coh = par%M_ero * (par%tau_mw / tau_ce_loc_coh - 1.d0) + &
+                                           par%M_mw * (tau_b_coh - par%tau_mw) / par%tau_mw
+                           else
+                              ero_pk_coh = par%M_mw * (tau_b_coh - tau_ce_loc_coh) / par%tau_mw
+                           endif
+                        else
+                           ero_pk_coh = par%M_ero * (tau_b_coh / tau_ce_loc_coh - 1.d0)
+                        endif
                      else
-                        ero_pk_coh = par%M_ero * (tau_b_coh / tau_ce_loc_coh - 1.d0)
+                        ero_pk_coh = 0.d0
                      endif
                   else
+                     tau_b_coh  = 0.d0
                      ero_pk_coh = 0.d0
                   endif
                   s%ero(i,j,jg)  = ero_pk_coh / par%rhos
                   s%ero_coh(i,j) = ero_pk_coh
+                  if (par%struct == 1) then
+                     exp_ero_coh = par%morfac * par%dt / (1.d0 - par%por) * s%ero(i,j,jg)
+                     fac_coh     = min(1.d0, s%structdepth(i,j) / max(epsilon(0.d0), exp_ero_coh))
+                     s%ero(i,j,jg)  = fac_coh * s%ero(i,j,jg)
+                     s%ero_coh(i,j) = fac_coh * s%ero_coh(i,j)
+                  endif
+                  ! ---- Implicit cc update with mass-consistent Krone deposition ----
+                  if (s%wetz(i,j) == 1 .and. par%tau_cd > 0.d0 .and. tau_b_coh < par%tau_cd) then
+                     gamma_coh = (par%ws_mud / max(s%hh(i,j), par%hmin)) * &
+                                 (1.d0 - tau_b_coh / par%tau_cd)
+                  else
+                     gamma_coh = 0.d0
+                  endif
+                  if (s%wetz(i,j) == 1) then
+                     cc(i,j) = (s%hold(i,j) * cc(i,j) - par%dt * ( &
+                               (Sus(i,j)*s%dnu(i,j) - Sus(i-1,j)*s%dnu(i-1,j)) * s%dsdnzi(i,j) - &
+                                s%ero(i,j,jg))) / (1.d0 + par%dt * gamma_coh)
+                     cc(i,j) = max(cc(i,j), 0.0d0)
+                     cc(i,j) = min(cc(i,j), par%cmax * s%hh(i,j))
+                     s%depo_ex(i,j,jg) = gamma_coh * cc(i,j)       ! [m/s] volumetric bed rate (cc=h*C_vol [m], gamma_coh [1/s])
+                  else
+                     s%depo_ex(i,j,jg) = max(0.0d0, s%hold(i,j) * cc(i,j)) / max(par%dt, epsilon(0.d0))
+                     cc(i,j) = 0.0d0
+                  endif
+                  s%depo_coh(i,j)   = par%rhos * s%depo_ex(i,j,jg) ! [kg/m2/s] mass deposition flux
                else
                   s%ero(i,j,jg) = fac(i,j,jg)*s%hh(i,j)*s%ceqsg(i,j,jg)*s%pbbed(i,j,1,jg)/s%Tsg(i,j,jg)
-               endif
-               ! ---- Implicit cc update (both paths) ----
-               ! depo_ex(i,j,jg) = max(hold(i,j),0.01d0)*cc(i,j)/Tsg(i,j,jg)
-               ! BRJ: the volume in the water column is updated, not the volume concentration.
-               cc(i,j) = (par%dt*s%Tsg(i,j,jg))/(par%dt+s%Tsg(i,j,jg))* &
-               (s%hold(i,j)*cc(i,j)/par%dt -((Sus(i,j)*s%dnu(i,j)-Sus(i-1,j)*s%dnu(i-1,j))*s%dsdnzi(i,j)-&
-               s%ero(i,j,jg)))
-               cc(i,j)=max(cc(i,j),0.0d0) ! Jaap: negative cc's are possible...
-               cc(i,j)=min(cc(i,j),par%cmax*s%hh(i,j))
-               ! ---- Deposition: cohesive (Krone 1962) or non-cohesive ----
-               if (par%sedtype == 1) then
-                  cc_vol_coh = cc(i,j) / max(s%hh(i,j), par%hmin)
-                  if (tau_b_coh < par%tau_cd) then
-                     depo_pk_coh = par%ws_mud * (cc_vol_coh * par%rhos) &
-                                   * (1.d0 - tau_b_coh / par%tau_cd)
-                  else
-                     depo_pk_coh = 0.d0
-                  endif
-                  s%depo_coh(i,j)   = depo_pk_coh
-                  s%depo_ex(i,j,jg) = depo_pk_coh / par%rhos
-               else
+                  cc(i,j) = (par%dt*s%Tsg(i,j,jg))/(par%dt+s%Tsg(i,j,jg))* &
+                  (s%hold(i,j)*cc(i,j)/par%dt -((Sus(i,j)*s%dnu(i,j)-Sus(i-1,j)*s%dnu(i-1,j))*s%dsdnzi(i,j)-&
+                  s%ero(i,j,jg)))
+                  cc(i,j)=max(cc(i,j),0.0d0) ! Jaap: negative cc's are possible...
+                  cc(i,j)=min(cc(i,j),par%cmax*s%hh(i,j))
                   s%depo_ex(i,j,jg) = cc(i,j)/s%Tsg(i,j,jg)
-               endif   ! sedtype depo
+               endif
             enddo
          endif
 
@@ -616,7 +660,15 @@ contains
 
          ! do lateral boundaries...
          if(xmpi_istop)then
-            cc(1,:)=cc(2,:)
+            if (par%sedtype == 1) then
+               where (s%ueu(1,:) >= 0.d0)
+                  cc(1,:) = 0.d0
+               elsewhere
+                  cc(1,:) = cc(2,:)
+               endwhere
+            else
+               cc(1,:)=cc(2,:)
+            endif
             s%ero(1,:,jg)=s%ero(2,:,jg)
             s%depo_ex(1,:,jg)=s%depo_ex(2,:,jg)
          endif
@@ -635,10 +687,12 @@ contains
             s%ero(:,s%ny+1,jg)=s%ero(:,s%ny,jg)
             s%depo_ex(:,s%ny+1,jg)=s%depo_ex(:,s%ny,jg)
          endif
-         ! Dano: fix nasty numerics
-         where (cc<1.d-10)
-            cc=0.d0
-         endwhere
+         ! Dano: fix nasty numerics (non-cohesive only; preserve dilute cohesive plumes)
+         if (par%sedtype == 0) then
+            where (cc<1.d-10)
+               cc=0.d0
+            endwhere
+         endif
          ! wwvv fix the first and last rows and columns of cc in parallel case
 #ifdef USEMPI
          call xmpi_shift_ee(cc)
@@ -662,9 +716,12 @@ contains
          s%ccg(:,:,jg) = cc
          s%Svsg(:,:,jg) = Svs
          s%Susg(:,:,jg) = Sus
-         if (par%wavemodel==WAVEMODEL_SURFBEAT) then
+         if (par%wavemodel==WAVEMODEL_SURFBEAT .and. par%sedtype == 0) then
             s%Subg(:,:,jg) = Sub
             s%Svbg(:,:,jg) = Svb
+         elseif (par%sedtype == 1) then
+            s%Subg(:,:,jg) = 0.d0
+            s%Svbg(:,:,jg) = 0.d0
          endif
       end do ! number of sediment fractions
 
@@ -746,7 +803,7 @@ contains
                      if (s%Subg(i-1,j,jg) < 0.d0 ) then   ! bed load s%u-direction
                         Sout(i,j) = Sout(i,j) - s%Subg(i-1,j,jg)*s%dnu(i-1,j)
                      endif
-                     if (par%sourcesink==0) then
+                     if (par%sourcesink==0 .and. par%sedtype==0) then
                         ! fluxes at i,j
                         if (s%Susg(i,j,jg) > 0.d0 ) then     ! suspended load s%u-direction
                            indSus(i,j,jg) = 1
@@ -770,7 +827,7 @@ contains
                         if (s%Svbg(i,j-1,jg) < 0.d0 ) then   ! bed load s%v-direction
                            Sout(i,j) = Sout(i,j) - s%Svbg(i,j-1,jg)*s%dsv(i,j-1)
                         endif
-                        if (par%sourcesink==0) then
+                        if (par%sourcesink==0 .and. par%sedtype==0) then
                            if (s%Svsg(i,j,jg) > 0.d0 ) then     ! suspended load s%v-direction
                               indSvs(i,j,jg) = 1
                               Sout(i,j) = Sout(i,j) + s%Svsg(i,j,jg)*s%dsv(i,j)
@@ -798,7 +855,7 @@ contains
                            s%Svbg(i,j,jg)   = fac*indSvb(i,j,jg)*s%Svbg(i,j,jg)         + (1-indSvb(i,j,jg))*s%Svbg(i,j,jg)
                            s%Svbg(i,j-1,jg) = fac*(1-indSvb(i,j-1,jg))*s%Svbg(i,j-1,jg) + indSvb(i,j-1,jg)*s%Svbg(i,j-1,jg)
                         endif
-                        if (par%sourcesink==0) then
+                        if (par%sourcesink==0 .and. par%sedtype==0) then
                            s%Susg(i,j,jg)   = fac*indSus(i,j,jg)*s%Susg(i,j,jg)         + (1-indSus(i,j,jg))*s%Susg(i,j,jg)
                            s%Susg(i-1,j,jg) = fac*(1-indSus(i-1,j,jg))*s%Susg(i-1,j,jg) + indSus(i-1,j,jg)*s%Susg(i-1,j,jg)
                            if (s%ny>0) then
@@ -818,7 +875,9 @@ contains
 
                   ! bed level changes per fraction in this morphological time step in meters sand including pores
                   ! positive in case of erosion
-                  if (par%sourcesink==0) then
+                  if (par%sedtype == 1) then
+                     dzg=par%morfac*par%dt/(1.d0-par%por)*(s%ero(i,j,:)-s%depo_ex(i,j,:))
+                  elseif (par%sourcesink==0) then
                      dzg=par%morfac*par%dt/(1.d0-par%por)*( & ! Dano, dz from sus transport gradients
                      ( s%Susg(i,j,:)*s%dnu(i,j)-s%Susg(i-1,j,:)*s%dnu(i-1,j) +&
                      s%Svsg(i,j,:)*s%dsv(i,j)-s%Svsg(i,j-1,:)*s%dsv(i,j-1) +&
@@ -860,7 +919,9 @@ contains
             do i=imin_zs,imax_zs
                ! bed level changes per fraction in this morphological time step in meters sand including pores
                ! positive in case of erosion
-               if (par%sourcesink==0) then
+               if (par%sedtype == 1) then
+                  dzg=par%morfac*par%dt/(1.d0-par%por)*(s%ero(i,j,:)-s%depo_ex(i,j,:))
+               elseif (par%sourcesink==0) then
                   dzg=par%morfac*par%dt/(1.d0-par%por)*( & ! Dano, dz from sus transport gradients
                   ( s%Susg(i,j,:)*s%dnu(i,j)-s%Susg(i-1,j,:)*s%dnu(i-1,j) +&
                   s%Subg(i,j,:)*s%dnu(i,j)-s%Subg(i-1,j,:)*s%dnu(i-1,j) )*s%dsdnzi(i,j) +&
