@@ -67,3 +67,20 @@ desktop.ini
 
 # Generated publication figures
 tests/figures/*.png
+
+# ===== Test run artifacts (baseline inputs and ledgers stay tracked) =====
+# Tiers 1-3 and the Section 5 sweeps write into a local runs/ subdirectory.
+# The Level 4 generators use dedicated sibling directories instead:
+# grid_convergence_L4a/, grid_convergence_L4b/, L4a_tide_cfl035/, and
+# sensitivity_runs/. All of them are ignored, so the baseline .grd/.dep/.txt
+# decks and the .csv/.json ledgers stay version-controlled.
+tests/L1_analytical/runs/
+tests/L2_1D_flume/runs/
+tests/L3_obstacle_scour/runs/
+tests/sensitivity/runs/
+
+# Level-4 generated refinement grids and sensitivity sweep decks
+tests/L4_offshore_caisson/grid_convergence_L4a/
+tests/L4_offshore_caisson/grid_convergence_L4b/
+tests/L4_offshore_caisson/L4a_tide_cfl035/
+tests/L4_offshore_caisson/sensitivity_runs/
