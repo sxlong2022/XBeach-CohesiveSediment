@@ -1,24 +1,28 @@
 """
-plot_L1.py  —  Publication-quality Fig. 3 for Paper 1 (Ocean Engineering)
+plot_L1.py  —  Publication-quality Fig. 2 for Paper 1 (Ocean Engineering)
 L1 analytical unit test: Partheniades surface erosion + mass erosion branches.
 
 Outputs:
-    ../figures/Fig3_L1_reference.png   (600 dpi, W2 wide)
+    ../figures/Fig2_L1_reference.png   (600 dpi, W2 wide)
 
-Three sub-tests (three separate XBeach runs in L1test_A, L1test_B, L1test_C):
+Three sub-tests (three separate XBeach runs in L1test_A, L1test_B, L1test_C
+under the run root, default ``<this file>/runs``):
     A  tau_mw = 0       (Partheniades only, Eq. 1)
     B  tau_mw = 0.5 Pa  (mass erosion active, tau_b > tau_mw, Eq. 6)
     C  tau_mw = 1000 Pa (effectively inactive -> same as A)
 
 Panel layout (1 row x 3 cols):
-    (a) Erosion rate E [kg/m²/s] vs time [s] — model curves for A, B, C
+    (a) Erosion rate E [kg/m2/s] vs time [s] — model curves for A, B, C
     (b) Scour depth |delta_zb| [mm] vs time [s] — model curves for A, B, C
     (c) Bar chart: model vs analytical E at t_final — PASS/FAIL check
 """
 
+import argparse
 import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -28,14 +32,26 @@ from oe_style import apply_style, W2, C, label_panel, savefig_pub
 
 apply_style()
 
+_parser = argparse.ArgumentParser(add_help=True, description=__doc__)
+_parser.add_argument(
+    "--workdir",
+    type=Path,
+    default=HERE / "runs",
+    help="Root directory holding L1test_A/B/C (default: <script>/runs)",
+)
+_parser.add_argument(
+    "--figdir",
+    type=Path,
+    default=HERE.parent / "figures",
+    help="Output figure directory (default: tests/figures)",
+)
+_args = _parser.parse_args()
+
 # ── Paths ─────────────────────────────────────────────────────────────────────
-XBEACH_DIR = '/mnt/d/tmp/Xbeach'
-NC_FILES = {
-    'A': os.path.join(XBEACH_DIR, 'L1test_A', 'xboutput.nc'),
-    'B': os.path.join(XBEACH_DIR, 'L1test_B', 'xboutput.nc'),
-    'C': os.path.join(XBEACH_DIR, 'L1test_C', 'xboutput.nc'),
-}
-OUT_FIG = os.path.join(os.path.dirname(__file__), '..', 'figures', 'Fig2_L1_reference.png')
+RUN_ROOT = _args.workdir.resolve()
+NC_FILES = {key: RUN_ROOT / f"L1test_{key}" / "xboutput.nc" for key in ("A", "B", "C")}
+OUT_FIG = _args.figdir.resolve() / "Fig2_L1_reference.png"
+OUT_FIG.parent.mkdir(parents=True, exist_ok=True)
 
 # ── Parameters (must match make_L1_ABC.py) ───────────────────────────────────
 tau_ce  = 0.30      # Pa
@@ -49,7 +65,11 @@ i = 50   # mid-domain cell index (100 cells total)
 # ── Load data ─────────────────────────────────────────────────────────────────
 data = {}
 for key, nc_path in NC_FILES.items():
-    ds    = nc.Dataset(nc_path)
+    if not nc_path.exists():
+        raise SystemExit(
+            f"ERROR: {nc_path} not found. Run make_L1_ABC.py and the model first."
+        )
+    ds    = nc.Dataset(str(nc_path))
     t     = ds['globaltime'][:]            # [s]
     ero   = np.squeeze(ds['ero_coh'][:])   # (ntime, nx)
     taubx = np.squeeze(ds['taubx'][:])    # (ntime, nx)
