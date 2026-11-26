@@ -1,63 +1,54 @@
-% L4b: Wave-current combined forcing (enhanced scour)
-% Same domain/grid/foundation as L4a, with real wave forcing
-xfile       = x.grd
-yfile       = y.grd
-depfile     = bed.dep
-nx          = 199
-ny          = 39
-posdwn      = 1
-zs0         = 0.0
-
-% Hard structure
-struct      = 1
-ne_layer    = ne.dep
-
-% Wave (REAL waves, not dummy)
-wavemodel   = 2
-wbctype     = 0
-Hm0         = 0.8
-Tp          = 8.0
-thetamin    = 0
-thetamax    = 360
-single_dir  = 0
-dtheta      = 180
-
-% Tidal forcing
-tideloc     = 2
-zs0file     = tide.txt
-paulrevere  = 0
-
-% Flow
-CFL         = 0.7
-eps         = 0.01
-
-% Cohesive sediment
-sedtrans    = 1
-sedcal      = 1
-sedtype     = 1
-tau_ce      = 0.3
-M_ero       = 1.00e-04
-tau_cd      = 0.05
-tau_mw      = 2.0
-M_mw        = 5.0e-04
-ws_mud      = 0.001
-beta_tc     = 5.0
-
-% Morphology
-morfac      = 50
-morphology  = 1
-
-% Simulation
-tstop       = 3600
-
-% Output
-tstart      = 0.0
-tintg       = 600
-nglobalvar  = 7
+% L4b: offshore caisson under combined wave-current forcing (non-hydrostatic solver)
+xfile = x.grd
+yfile = y.grd
+depfile = bed.dep
+nx = 200
+ny = 40
+posdwn = 1
+zs0 = 0.0
+struct = 1
+ne_layer = ne.dep
+wavemodel = nonh
+wbctype = params
+Hrms = 0.75
+Tm01 = 8.0
+Trep = 8.0
+dir0 = 270.0
+thetamin = 0
+thetamax = 360
+single_dir = 1
+dtheta = 90
+tideloc = 2
+tidetype = velocity
+zs0file = tide.txt
+paulrevere = 0
+CFL = 0.35
+eps = 0.01
+bedfriction = cf
+bedfriccoef = 0.0025
+sedtrans = 1
+sedtype = 1
+tau_ce = 0.3
+M_ero = 1.00e-4
+tau_cd = 0.05
+tau_mw = 2.0
+M_mw = 1.0e-3
+ws_mud = 0.001
+beta_tc = 5.0
+avalanching = 0
+morfac = 200
+morphology = 1
+tstop = 21600
+tstart = 0.0
+tintg = 2400
+nglobalvar = 10
 zb
 zs
 taubx
 tauby
 ero_coh
-tau_c_bed
 depo_coh
+tau_c_bed
+ccg
+Susg
+Svsg
