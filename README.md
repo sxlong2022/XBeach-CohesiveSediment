@@ -25,49 +25,30 @@ This repository provides the complete modified source code, compilation scripts,
 ## Key Model Features
 
 1. **Partheniades (1965) Surface Erosion Law**: Parameterizes inter-particle electrochemical detachment governed by excess bed shear stress:
-
-   $$
-   E = M_{\mathrm{ero}} \left(\frac{\tau_{\mathrm{b}}}{\tau_{\mathrm{ce}}} - 1\right) \quad \text{for } \tau_{\mathrm{b}} > \tau_{\mathrm{ce}}
-   $$
+   $$E = M_{\mathrm{ero}} \left(\frac{\tau_{\mathrm{b}}}{\tau_{\mathrm{ce}}} - 1\right) \quad \text{for } \tau_{\mathrm{b}} > \tau_{\mathrm{ce}}$$
 
 2. **Krone (1962) Floc Deposition Formulation**: Represents the probability of settling floc adhesion under decelerating slack-water flows:
-
-   $$
-   D = w_{\mathrm{s}} \, c_{\mathrm{b}} \left(1 - \frac{\tau_{\mathrm{b}}}{\tau_{\mathrm{cd}}}\right) \quad \text{for } \tau_{\mathrm{b}} < \tau_{\mathrm{cd}}
-   $$
+   $$D = w_{\mathrm{s}} \, c_{\mathrm{b}} \left(1 - \frac{\tau_{\mathrm{b}}}{\tau_{\mathrm{cd}}}\right) \quad \text{for } \tau_{\mathrm{b}} < \tau_{\mathrm{cd}}$$
 
 3. **Sanford & Maa (2001) Depth-Hardening Resistance**: Captures self-weight consolidation through an exponential increase in critical shear stress with scour depth, producing an asymptotic self-limiting scour regime:
+   $$\tau_{\mathrm{ce}}(z) = \tau_{\mathrm{ce},0} \exp(\beta z_{\mathrm{scour}})$$
 
-   $$
-   \tau_{\mathrm{ce}}(z) = \tau_{\mathrm{ce},0} \exp(\beta z_{\mathrm{scour}})
-   $$
+4. **Continuous Mass Erosion with Depth-Hardening Closure**: Activates accelerated bulk remobilization when storm-induced bed shear stress exceeds the macroscopic shear resistance of the consolidated clay matrix. The surface branch supplies the baseline term of the mass-erosion branch, so both branches join continuously at $\tau_{\mathrm{b}} = \tau_{\mathrm{mw}}$. Above the depth-hardening cap $z^{\ast}$ the local strength has already reached the mobilization threshold, so the surface term vanishes and erosion reduces to the pure mass-erosion rate. The piecewise law has three branches, listed in ascending bed shear stress:
 
-4. **Continuous Mass Erosion with Depth-Hardening Closure**: Activates accelerated bulk remobilization when storm-induced bed shear stress exceeds the macroscopic shear resistance of the consolidated clay matrix. The surface branch supplies the baseline term of the mass-erosion branch, so both branches join continuously at $\tau_{\mathrm{b}} = \tau_{\mathrm{mw}}$. Above the depth-hardening cap $z^{\ast}$ the local strength has already reached the mobilization threshold, so the surface term vanishes and erosion reduces to the pure mass-erosion rate:
-
-   $$
-   E = \begin{cases}
-   M_{\mathrm{ero}} \left(\dfrac{\tau_{\mathrm{b}}}{\tau_{\mathrm{ce}}} - 1\right), & \tau_{\mathrm{ce}} < \tau_{\mathrm{b}} < \tau_{\mathrm{mw}} \\
-   M_{\mathrm{ero}} \left(\dfrac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce}}} - 1\right) + M_{\mathrm{mw}} \left(\dfrac{\tau_{\mathrm{b}} - \tau_{\mathrm{mw}}}{\tau_{\mathrm{mw}}}\right), & \tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}}, \; z < z^{\ast} \\
-   M_{\mathrm{mw}} \left(\dfrac{\tau_{\mathrm{b}} - \tau_{\mathrm{mw}}}{\tau_{\mathrm{mw}}}\right), & \tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}}, \; z \ge z^{\ast}
-   \end{cases}
-   $$
+   | Regime | Erosion rate $E$ |
+   |---|---|
+   | $\tau_{\mathrm{ce}} < \tau_{\mathrm{b}} < \tau_{\mathrm{mw}}$ | $M_{\mathrm{ero}} \left(\tau_{\mathrm{b}}/\tau_{\mathrm{ce}} - 1\right)$ |
+   | $\tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}}$, $z < z^{\ast}$ | $M_{\mathrm{ero}} \left(\tau_{\mathrm{mw}}/\tau_{\mathrm{ce}} - 1\right) + M_{\mathrm{mw}} \left(\tau_{\mathrm{b}} - \tau_{\mathrm{mw}}\right)/\tau_{\mathrm{mw}}$ |
+   | $\tau_{\mathrm{b}} \ge \tau_{\mathrm{mw}}$, $z \ge z^{\ast}$ | $M_{\mathrm{mw}} \left(\tau_{\mathrm{b}} - \tau_{\mathrm{mw}}\right)/\tau_{\mathrm{mw}}$ |
 
    **Parameter monotonicity ordering.** The coefficients must satisfy
-
-   $$
-   \frac{M_{\mathrm{mw}}}{M_{\mathrm{ero}}} \ge \frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce}}}
-   $$
-
+   $$\frac{M_{\mathrm{mw}}}{M_{\mathrm{ero}}} \ge \frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce}}}$$
    so the erosion rate is non-decreasing across $\tau_{\mathrm{mw}}$. This constraint keeps accelerated failure ordered with respect to the surface branch.
 
    **Hysteretic non-transport deadband.** The stress interval $\tau_{\mathrm{cd}} < \tau_{\mathrm{b}} < \tau_{\mathrm{ce}}$ forms a hysteretic non-transport deadband. Neither erosion nor deposition acts inside it, so the bed state depends on the loading path.
 
    **Asymptotic strength cap.** Because $\tau_{\mathrm{ce}}(z)$ hardens exponentially, bulk remobilization stops where local strength reaches the mobilization threshold:
-
-   $$
-   z^{\ast} = \frac{1}{\beta} \ln\left(\frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce},0}}\right)
-   $$
-
+   $$z^{\ast} = \frac{1}{\beta} \ln\left(\frac{\tau_{\mathrm{mw}}}{\tau_{\mathrm{ce},0}}\right)$$
    This cap bounds the depth of mass erosion. For $\beta = 0$ the strength profile is uniform, $z^{\ast} \to \infty$, and the middle branch applies over the whole erodible column.
 
 5. **Integrated NetCDF Output**: Standardized global exports of cohesive erosion rate (`ero_coh`), deposition flux (`depo_coh`), and evolved bed strength (`tau_c_bed`) alongside hydrodynamics (`taubx`, `tauby`, `zs`) for downstream structural-geotechnical coupling.
