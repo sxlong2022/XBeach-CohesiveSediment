@@ -6,7 +6,7 @@
 [![Fortran](https://img.shields.io/badge/Language-Fortran_90-orange.svg)](https://fortran-lang.org)
 [![NetCDF](https://img.shields.io/badge/I%2FO-NetCDF-brightgreen.svg)](https://www.unidata.ucar.edu/software/netcdf/)
 
-**Release v1.1.0 (R2)** — source, tests, and ledgers synchronized with the *Ocean Engineering* R2 revision (OE-D-26-14200).
+**Release v1.1.0** — source, tests, and ledgers synchronized with the published *Ocean Engineering* paper (DOI: [10.1016/j.oceaneng.2026.130015](https://doi.org/10.1016/j.oceaneng.2026.130015)).
 
 ---
 
@@ -17,8 +17,9 @@
 While standard XBeach (v1.24) relies on non-cohesive sediment transport formulations (Soulsby–van Rijn based on grain diameter $D_{50}$ and the Shields curve), this extension implements a fully coupled cohesive sediment constitutive framework into the depth-averaged shallow-water solver. This enables project-scale, storm-duration simulations of cohesive seabed morphodynamics and localized scour around marine infrastructure under combined tidal currents and phase-resolving non-hydrostatic waves.
 This repository provides the complete modified source code, compilation scripts, and four-tier verification and benchmark evaluation hierarchy described in:
 
-> **"Cohesive Soft Clay Scour Around Offshore Caissons Under Wave–Current Interaction Using Extended XBeach"**  
-> *Ocean Engineering* (Elsevier).
+> **Song, X. and Xiao, Z. (2027).** *Cohesive soft clay scour around offshore caissons under wave–current interaction using extended XBeach*. *Ocean Engineering*, **376**, 130015. https://doi.org/10.1016/j.oceaneng.2026.130015
+>
+> **Publication status:** Published; assigned to Volume 376 (February 2027), Article 130015. The Crossref record was created on 7 December 2026.
 
 ---
 
@@ -311,12 +312,15 @@ XBeach-CohesiveSediment/
 If you use this model or code in your research, please cite:
 
 ```bibtex
-@article{song_xiao_2026_xbeach_cohesive,
+@article{song_xiao_2027_xbeach_cohesive,
   author  = {Song, Xiaolong and Xiao, Zhong},
-  title   = {Cohesive Soft Clay Scour Around Offshore Caissons Under Wave--Current Interaction Using Extended XBeach},
+  title   = {Cohesive soft clay scour around offshore caissons under wave--current interaction using extended XBeach},
   journal = {Ocean Engineering},
-  year    = {2026},
-  note    = {In review}
+  year    = {2027},
+  volume  = {376},
+  pages   = {130015},
+  doi     = {10.1016/j.oceaneng.2026.130015},
+  url     = {https://doi.org/10.1016/j.oceaneng.2026.130015}
 }
 ```
 
