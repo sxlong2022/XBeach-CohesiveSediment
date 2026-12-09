@@ -15,11 +15,7 @@
 **XBeach-CohesiveSediment** is an open-source extension developed on the stable codebase of **XBeach v1.24 (Kingsday release / SVN revision 5583, Deltares)**, extending its capabilities from cohesionless sands to **deep marine soft clays and cohesive sediments**.
 
 While standard XBeach (v1.24) relies on non-cohesive sediment transport formulations (Soulsby–van Rijn based on grain diameter $D_{50}$ and the Shields curve), this extension implements a fully coupled cohesive sediment constitutive framework into the depth-averaged shallow-water solver. This enables project-scale, storm-duration simulations of cohesive seabed morphodynamics and localized scour around marine infrastructure under combined tidal currents and phase-resolving non-hydrostatic waves.
-This repository provides the complete modified source code, compilation scripts, and four-tier verification and benchmark evaluation hierarchy described in:
-
-> **Song, X. and Xiao, Z. (2027).** *Cohesive soft clay scour around offshore caissons under wave–current interaction using extended XBeach*. *Ocean Engineering*, **376**, 130015. https://doi.org/10.1016/j.oceaneng.2026.130015
->
-> **Publication status:** Published; assigned to Volume 376 (February 2027), Article 130015. The Crossref record was created on 7 December 2026.
+This repository provides the complete modified source code, compilation scripts, and four-tier verification and benchmark evaluation hierarchy described in the accompanying *Ocean Engineering* paper (see Citation).
 
 ---
 
@@ -318,9 +314,8 @@ If you use this model or code in your research, please cite:
   journal = {Ocean Engineering},
   year    = {2027},
   volume  = {376},
-  pages   = {130015},
-  doi     = {10.1016/j.oceaneng.2026.130015},
-  url     = {https://doi.org/10.1016/j.oceaneng.2026.130015}
+  articleno = {130015},
+  doi     = {10.1016/j.oceaneng.2026.130015}
 }
 ```
 
